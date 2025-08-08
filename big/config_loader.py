@@ -46,14 +46,7 @@ class ConfigLoader:
         Returns:
             dict: Словарь примеров намерений
         """
-        intents = {}
-        
-        if 'intents' in config:
-            for intent in config['intents']:
-                if 'name' in intent and 'examples' in intent:
-                    intents[intent['name']] = intent['examples']
-        
-        return intents
+        return config.get('intent_examples', {})
     
     @staticmethod
     def get_analysis_settings(config):

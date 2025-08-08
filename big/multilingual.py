@@ -2,7 +2,7 @@ import re
 import string
 import unicodedata
 from langdetect import detect, LangDetectException
-import pymorphy2
+import pymorphy3
 import nltk
 from nltk.stem import SnowballStemmer
 from nltk.tokenize import word_tokenize, sent_tokenize
@@ -25,11 +25,12 @@ class MultilingualProcessor:
             nltk.download('punkt', quiet=True)
             nltk.download('stopwords', quiet=True)
             nltk.download('wordnet', quiet=True)
+            nltk.download('punkt_tab', quiet=True)
         except Exception as e:
             logger.error(f"Не удалось загрузить ресурсы NLTK: {e}")
         
         # Инициализируем языковые инструменты
-        self.morph_ru = pymorphy2.MorphAnalyzer()
+        self.morph_ru = pymorphy3.MorphAnalyzer()
         self.stemmer_ru = SnowballStemmer("russian")
         self.stemmer_en = SnowballStemmer("english")
         
@@ -44,8 +45,8 @@ class MultilingualProcessor:
         
         # Пытаемся загрузить модели spaCy
         try:
-            self.nlp_ru = spacy.load("ru_core_news_md")
-            self.nlp_en = spacy.load("en_core_web_md")
+            self.nlp_ru = spacy.load("ru_core_news_sm")
+            self.nlp_en = spacy.load("en_core_web_sm")
             logger.info("Модели spaCy успешно загружены")
         except Exception as e:
             logger.error(f"Не удалось загрузить модели spaCy: {e}")
@@ -232,7 +233,7 @@ class MultilingualProcessor:
                 language = 'en'
                 
         if language == 'ru':
-            # Используем pymorphy2 для русской лемматизации
+            # Используем pymorphy3 для русской лемматизации
             return self.morph_ru.parse(word)[0].normal_form
         else:
             # Используем лемматизатор WordNet NLTK для английского
