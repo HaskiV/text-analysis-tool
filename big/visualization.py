@@ -7,7 +7,7 @@ import pandas as pd
 import logging
 from typing import Dict, List, Tuple, Union, Optional
 import json
-from text_analyzer import TextAnalyzer
+from .text_analyzer import TextAnalyzer
 from collections import Counter
 
 logger = logging.getLogger(__name__)
@@ -288,12 +288,13 @@ class ResultVisualizer:
         logger.info(f"Тепловая карта схожести намерений сохранена в: {output_path}")
         return output_path
     
-    def create_html_report(self, results: Dict, analyzer: Optional[TextAnalyzer] = None, title: str = "Отчет по анализу текста") -> str:
+    def create_html_report(self, results: Dict, image_paths: Dict[str, str], analyzer: Optional[TextAnalyzer] = None, title: str = "Отчет по анализу текста") -> str:
         """
         Создание HTML-отчета с визуализациями.
         
         Args:
             results (dict): Результаты анализа
+            image_paths (dict): Словарь с путями к уже созданным изображениям
             analyzer (TextAnalyzer, optional): Анализатор текста
             title (str): Заголовок отчета
             
@@ -324,48 +325,40 @@ class ResultVisualizer:
         """
         
         # Добавляем облако слов
-        if 'word_frequencies' in results:
-            wordcloud_path = self.create_word_cloud(dict(results['word_frequencies'][:100]))
-            if wordcloud_path:
-                html_content += f"""
-                <div class="visualization">
-                    <h2>Облако слов</h2>
-                    <img src="{os.path.relpath(wordcloud_path, self.output_dir)}" alt="Облако слов">
-                </div>
-                """
+        if 'wordcloud' in image_paths and image_paths['wordcloud']:
+            html_content += f"""
+            <div class="visualization">
+                <h2>Облако слов</h2>
+                <img src="{os.path.relpath(image_paths['wordcloud'], self.output_dir)}" alt="Облако слов">
+            </div>
+            """
         
         # Добавляем столбчатую диаграмму
-        if 'word_frequencies' in results:
-            bar_chart_path = self.create_bar_chart(results['word_frequencies'][:20])
-            if bar_chart_path:
-                html_content += f"""
-                <div class="visualization">
-                    <h2>Топ-20 частых слов</h2>
-                    <img src="{os.path.relpath(bar_chart_path, self.output_dir)}" alt="Столбчатая диаграмма">
-                </div>
-                """
+        if 'barchart' in image_paths and image_paths['barchart']:
+            html_content += f"""
+            <div class="visualization">
+                <h2>Топ-20 частых слов</h2>
+                <img src="{os.path.relpath(image_paths['barchart'], self.output_dir)}" alt="Столбчатая диаграмма">
+            </div>
+            """
         
         # Добавляем тепловую карту схожести намерений
-        if 'extracted_intents' in results and results['extracted_intents']:
-            heatmap_path = self.create_intent_similarity_heatmap(results['extracted_intents'])
-            if heatmap_path:
-                html_content += f"""
-                <div class="visualization">
-                    <h2>Схожесть намерений</h2>
-                    <img src="{os.path.relpath(heatmap_path, self.output_dir)}" alt="Тепловая карта">
-                </div>
-                """
+        if 'heatmap' in image_paths and image_paths['heatmap']:
+            html_content += f"""
+            <div class="visualization">
+                <h2>Схожесть намерений</h2>
+                <img src="{os.path.relpath(image_paths['heatmap'], self.output_dir)}" alt="Тепловая карта">
+            </div>
+            """
         
         # Добавляем диаграмму распределения намерений
-        if 'extracted_intents' in results and results['extracted_intents']:
-            distribution_path = self.create_intent_distribution_chart(results['extracted_intents'])
-            if distribution_path:
-                html_content += f"""
-                <div class="visualization">
-                    <h2>Распределение намерений</h2>
-                    <img src="{os.path.relpath(distribution_path, self.output_dir)}" alt="Распределение намерений">
-                </div>
-                """
+        if 'distribution' in image_paths and image_paths['distribution']:
+            html_content += f"""
+            <div class="visualization">
+                <h2>Распределение намерений</h2>
+                <img src="{os.path.relpath(image_paths['distribution'], self.output_dir)}" alt="Распределение намерений">
+            </div>
+            """
         
         # Добавляем список похожих фраз для каждого интента
         if 'extracted_intents' in results and results['extracted_intents']:

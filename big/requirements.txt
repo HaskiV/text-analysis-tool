@@ -10,5 +10,5 @@ matplotlib
 wordcloud
 seaborn
 langdetect
-pymorphy2
-pymorphy3 
+pymorphy3
+PyYAML

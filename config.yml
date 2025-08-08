@@ -1,0 +1,24 @@
+# Конфигурация анализа текста
+settings:
+  chunk_size: 1000
+  language: auto
+  num_workers: 4
+  similarity_threshold: 0.5
+  top_n_words: 100
+  output_dir: ./results
+
+# Определения намерений
+intent_examples:
+  english_greeting:
+    - "hello world"
+    - "good morning"
+  russian_greeting:
+    - "привет мир"
+    - "доброе утро"
+
+# Файлы для обработки
+files:
+  - "test.txt"
+  - "test.csv"
+  - "test.md"
+  - "text.xlsx"
